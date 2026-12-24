@@ -1,41 +1,15 @@
+
 package com.skillpocket.app.data.local
 
-import android.content.Context
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
-import androidx.room.TypeConverters
+import androidx.room.TypeConverter
 
-@Database(
-    entities = [
-        ProfileEntity::class,
-        SkillEntity::class,
-        ExperienceEntity::class,
-        EducationEntity::class,
-        ProjectEntity::class,
-        CertificateEntity::class,
-        LanguageEntity::class,
-        AchievementEntity::class
-    ],
-    version = 1,
-    exportSchema = true
-)
-@TypeConverters(Converters::class)
-abstract class SkillPocketDatabase : RoomDatabase() {
-    abstract fun dao(): SkillPocketDao
+class Converters {
 
-    companion object {
-        @Volatile
-        private var INSTANCE: SkillPocketDatabase? = null
+    @TypeConverter
+    fun fromStringList(value: List<String>?): String =
+        value?.joinToString("||") ?: ""
 
-        fun getInstance(context: Context): SkillPocketDatabase {
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    SkillPocketDatabase::class.java,
-                    "skillpocket.db"
-                ).fallbackToDestructiveMigration().build().also { INSTANCE = it }
-            }
-        }
-    }
+    @TypeConverter
+    fun toStringList(value: String?): List<String> =
+        if (value.isNullOrBlank()) emptyList() else value.split("||")
 }
