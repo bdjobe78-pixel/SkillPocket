@@ -1,4 +1,3 @@
-
 package com.skillpocket.app.core.export
 
 import android.content.Context
@@ -7,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -18,6 +18,8 @@ import com.skillpocket.app.data.local.ProfileEntity
 import com.skillpocket.app.data.local.ProjectEntity
 import java.io.File
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
+import kotlin.math.max
 
 object PortfolioPdfExporter {
 
@@ -34,15 +36,11 @@ object PortfolioPdfExporter {
     private val textColor = Color.rgb(45, 55, 72)
     private val mutedColor = Color.rgb(105, 116, 130)
 
-    private var regularTypeface = Typeface.create(
-        "sans-serif",
-        Typeface.NORMAL
-    )
+    private val regularTypeface =
+        Typeface.create("sans-serif", Typeface.NORMAL)
 
-    private var boldTypeface = Typeface.create(
-        "sans-serif",
-        Typeface.BOLD
-    )
+    private val boldTypeface =
+        Typeface.create("sans-serif", Typeface.BOLD)
 
     private data class PageState(
         val canvas: Canvas,
@@ -55,10 +53,6 @@ object PortfolioPdfExporter {
         profile: ProfileEntity,
         projects: List<ProjectEntity>
     ): File {
-
-        val font = loadBengaliFont(context)
-        regularTypeface = font
-        boldTypeface = Typeface.create(font, Typeface.BOLD)
 
         val document = PdfDocument()
         var pageNumber = 0
@@ -75,14 +69,9 @@ object PortfolioPdfExporter {
 
             val page = document.startPage(info)
             val canvas = page.canvas
-
             canvas.drawColor(backgroundColor)
 
-            return PageState(
-                canvas = canvas,
-                page = page,
-                y = 45f
-            )
+            return PageState(canvas, page, 45f)
         }
 
         fun finishPage() {
@@ -99,22 +88,18 @@ object PortfolioPdfExporter {
             val firstPage = state!!
             drawProfileHeader(firstPage.canvas, profile)
 
-            var y = 285f
-
-            y = drawSectionTitle(
+            firstPage.y = drawSectionTitle(
                 firstPage.canvas,
                 "Portfolio Projects",
-                y
+                285f
             )
-
-            state!!.y = y
 
             if (projects.isEmpty()) {
                 drawWrappedText(
                     firstPage.canvas,
                     "No projects have been added yet.",
                     LEFT,
-                    state!!.y,
+                    firstPage.y,
                     CONTENT_WIDTH,
                     14f,
                     mutedColor
@@ -123,20 +108,17 @@ object PortfolioPdfExporter {
                 for ((index, project) in projects.withIndex()) {
 
                     var current = state!!
-
                     val estimatedHeight = estimateProjectHeight(project)
 
                     if (current.y + estimatedHeight > BOTTOM_LIMIT) {
                         finishPage()
                         state = createPage()
-
                         current = state!!
 
-                        current.y = 55f
                         current.y = drawSectionTitle(
                             current.canvas,
                             "Portfolio Projects",
-                            current.y
+                            55f
                         )
                     }
 
@@ -154,10 +136,7 @@ object PortfolioPdfExporter {
 
             finishPage()
 
-            val directory = File(
-                context.filesDir,
-                "exports"
-            )
+            val directory = File(context.filesDir, "exports")
 
             if (!directory.exists() && !directory.mkdirs()) {
                 throw IllegalStateException(
@@ -226,22 +205,6 @@ object PortfolioPdfExporter {
             headerPaint
         )
 
-        val whitePaint = TextPaint(
-            Paint.ANTI_ALIAS_FLAG
-        ).apply {
-            color = Color.WHITE
-            textSize = 23f
-            typeface = boldTypeface
-        }
-
-        val normalWhitePaint = TextPaint(
-            Paint.ANTI_ALIAS_FLAG
-        ).apply {
-            color = Color.rgb(225, 235, 245)
-            textSize = 11f
-            typeface = regularTypeface
-        }
-
         val name = profile.fullName.ifBlank {
             "Your Name"
         }
@@ -304,9 +267,6 @@ object PortfolioPdfExporter {
                 maxLines = 3
             )
         }
-
-        // Keep unused paint creation out of drawing logic.
-        normalWhitePaint.color = Color.WHITE
     }
 
     private fun drawSectionTitle(
@@ -316,8 +276,7 @@ object PortfolioPdfExporter {
     ): Float {
 
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = primaryColor
-            strokeWidth = 2f
+            color = accentColor
         }
 
         val textPaint = TextPaint(
@@ -334,7 +293,7 @@ object PortfolioPdfExporter {
             RectF(LEFT, y + 32f, LEFT + 55f, y + 36f),
             3f,
             3f,
-            paint.apply { color = accentColor }
+            paint
         )
 
         return y + 58f
@@ -350,43 +309,32 @@ object PortfolioPdfExporter {
 
         var y = startY + 15f
 
-        val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            setShadowLayer(
-                3f,
-                0f,
-                1f,
-                Color.argb(25, 0, 0, 0)
-            )
-        }
-
-        val cardTop = startY
         val cardBottom = startY + estimateProjectHeight(project)
 
+        val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+        }
+
         canvas.drawRoundRect(
-            RectF(LEFT, cardTop, RIGHT, cardBottom),
+            RectF(LEFT, startY, RIGHT, cardBottom),
             12f,
             12f,
             cardPaint
         )
-
-        cardPaint.clearShadowLayer()
 
         val accentPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = accentColor
         }
 
         canvas.drawRoundRect(
-            RectF(LEFT, cardTop, LEFT + 5f, cardBottom),
+            RectF(LEFT, startY, LEFT + 5f, cardBottom),
             3f,
             3f,
             accentPaint
         )
 
-        val title = if (project.title.isBlank()) {
+        val title = project.title.ifBlank {
             "Project $index"
-        } else {
-            project.title
         }
 
         y = drawWrappedText(
@@ -464,6 +412,7 @@ object PortfolioPdfExporter {
 
             if (bitmap != null) {
                 y += 12f
+
                 drawProjectImage(
                     canvas,
                     bitmap,
@@ -472,12 +421,13 @@ object PortfolioPdfExporter {
                     CONTENT_WIDTH - 36f,
                     135f
                 )
+
                 y += 145f
                 bitmap.recycle()
             }
         }
 
-        return maxOf(y + 12f, cardBottom)
+        return max(y + 12f, cardBottom)
     }
 
     private fun drawLabelAndValue(
@@ -588,13 +538,17 @@ object PortfolioPdfExporter {
             Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG
         )
 
-        canvas.save()
+        val clipPath = Path().apply {
+            addRoundRect(
+                destination,
+                8f,
+                8f,
+                Path.Direction.CW
+            )
+        }
 
-        canvas.clipRoundRect(
-            destination,
-            8f,
-            8f
-        )
+        canvas.save()
+        canvas.clipPath(clipPath)
 
         canvas.drawBitmap(
             bitmap,
@@ -649,64 +603,30 @@ object PortfolioPdfExporter {
         project: ProjectEntity
     ): Float {
 
-        var height = 75f
+        var height = 100f
 
-        if (project.role.isNotBlank()) height += 35f
+        if (project.role.isNotBlank()) height += 40f
         if (project.summary.isNotBlank()) height += 85f
-        if (project.techStack.isNotBlank()) height += 45f
-        if (project.highlights.isNotBlank()) height += 65f
-        if (project.link.isNotBlank()) height += 35f
+        if (project.techStack.isNotBlank()) height += 65f
+        if (project.highlights.isNotBlank()) height += 75f
+        if (project.link.isNotBlank()) height += 50f
         if (!project.imagePath.isNullOrBlank()) height += 160f
 
-        return height.coerceAtMost(620f)
+        return height.coerceAtMost(650f)
     }
 
     private fun loadBitmap(path: String): Bitmap? {
         return try {
             val file = File(path)
 
-            if (!file.exists() || !file.isFile) {
-                null
-            } else {
+            if (file.exists() && file.isFile) {
                 BitmapFactory.decodeFile(file.absolutePath)
+            } else {
+                null
             }
         } catch (_: Exception) {
             null
         }
-    }
-
-    private fun loadBengaliFont(
-        context: Context
-    ): Typeface {
-
-        val fontPaths = listOf(
-            "fonts/NotoSansBengali-Regular.ttf",
-            "fonts/HindSiliguri-Regular.ttf"
-        )
-
-        for (path in fontPaths) {
-            try {
-                context.assets.open(path).use { input ->
-                    val tempFile = File(
-                        context.cacheDir,
-                        "skillpocket_font.ttf"
-                    )
-
-                    tempFile.outputStream().use {
-                        input.copyTo(it)
-                    }
-
-                    return Typeface.createFromFile(tempFile)
-                }
-            } catch (_: Exception) {
-                // Try the next font.
-            }
-        }
-
-        return Typeface.create(
-            "sans-serif",
-            Typeface.NORMAL
-        )
     }
 
     private fun drawFooter(
@@ -761,29 +681,26 @@ object PortfolioPdfExporter {
         }
 
         return try {
-            val bytes = file.readBytes()
+            RandomAccessFile(file, "r").use { input ->
 
-            val header = String(
-                bytes,
-                0,
-                minOf(5, bytes.size),
-                Charsets.US_ASCII
-            )
+                val header = ByteArray(5)
+                input.readFully(header)
 
-            val tailStart = maxOf(
-                0,
-                bytes.size - 2048
-            )
+                val tailSize = minOf(2048L, input.length()).toInt()
+                val tail = ByteArray(tailSize)
 
-            val tail = String(
-                bytes,
-                tailStart,
-                bytes.size - tailStart,
-                Charsets.US_ASCII
-            )
+                input.seek(input.length() - tailSize)
+                input.readFully(tail)
 
-            header.startsWith("%PDF-") &&
-                tail.contains("%%EOF")
+                String(
+                    header,
+                    Charsets.US_ASCII
+                ).startsWith("%PDF-") &&
+                    String(
+                        tail,
+                        Charsets.US_ASCII
+                    ).contains("%%EOF")
+            }
         } catch (_: Exception) {
             false
         }
