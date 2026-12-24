@@ -1,77 +1,123 @@
+
 package com.skillpocket.app.data.local
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 
-@Entity(tableName = "profile")
-data class ProfileEntity(
-    @PrimaryKey val id: Int = 1,
-    val fullName: String = "",
-    val headline: String = "",
-    val email: String = "",
-    val phone: String = "",
-    val location: String = "",
-    val website: String = "",
-    val summary: String = "",
-    val avatarPath: String? = null
-)
+@Dao
+interface SkillPocketDao {
 
-@Entity(tableName = "skills")
-data class SkillEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val name: String,
-    val category: String,
-    val levelPercent: Int
-)
+    // Profile
 
-@Entity(tableName = "experiences")
-data class ExperienceEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val role: String,
-    val company: String,
-    val period: String,
-    val description: String
-)
+    @Query("SELECT * FROM profile WHERE id = 1 LIMIT 1")
+    fun getProfile(): Flow<ProfileEntity?>
 
-@Entity(tableName = "education")
-data class EducationEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val degree: String,
-    val institution: String,
-    val period: String,
-    val grade: String
-)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveProfile(profile: ProfileEntity)
 
-@Entity(tableName = "projects")
-data class ProjectEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val title: String,
-    val summary: String,
-    val techStack: String,
-    val link: String = "",
-    val imagePath: String? = null
-)
+    @Update
+    suspend fun updateProfile(profile: ProfileEntity)
 
-@Entity(tableName = "certificates")
-data class CertificateEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val title: String,
-    val issuer: String,
-    val year: String,
-    val credentialId: String = ""
-)
+    // Skills
 
-@Entity(tableName = "languages")
-data class LanguageEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val language: String,
-    val proficiency: String
-)
+    @Query("SELECT * FROM skills ORDER BY id DESC")
+    fun getAllSkills(): Flow<List<SkillEntity>>
 
-@Entity(tableName = "achievements")
-data class AchievementEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val title: String,
-    val year: String,
-    val details: String
-)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSkill(skill: SkillEntity)
+
+    @Update
+    suspend fun updateSkill(skill: SkillEntity)
+
+    @Delete
+    suspend fun deleteSkill(skill: SkillEntity)
+
+    // Experiences
+
+    @Query("SELECT * FROM experiences ORDER BY id DESC")
+    fun getAllExperiences(): Flow<List<ExperienceEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertExperience(experience: ExperienceEntity)
+
+    @Update
+    suspend fun updateExperience(experience: ExperienceEntity)
+
+    @Delete
+    suspend fun deleteExperience(experience: ExperienceEntity)
+
+    // Education
+
+    @Query("SELECT * FROM education ORDER BY id DESC")
+    fun getAllEducation(): Flow<List<EducationEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertEducation(education: EducationEntity)
+
+    @Update
+    suspend fun updateEducation(education: EducationEntity)
+
+    @Delete
+    suspend fun deleteEducation(education: EducationEntity)
+
+    // Projects
+
+    @Query("SELECT * FROM projects ORDER BY id DESC")
+    fun getAllProjects(): Flow<List<ProjectEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertProject(project: ProjectEntity)
+
+    @Update
+    suspend fun updateProject(project: ProjectEntity)
+
+    @Delete
+    suspend fun deleteProject(project: ProjectEntity)
+
+    // Certificates
+
+    @Query("SELECT * FROM certificates ORDER BY id DESC")
+    fun getAllCertificates(): Flow<List<CertificateEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCertificate(certificate: CertificateEntity)
+
+    @Update
+    suspend fun updateCertificate(certificate: CertificateEntity)
+
+    @Delete
+    suspend fun deleteCertificate(certificate: CertificateEntity)
+
+    // Languages
+
+    @Query("SELECT * FROM languages ORDER BY id DESC")
+    fun getAllLanguages(): Flow<List<LanguageEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertLanguage(language: LanguageEntity)
+
+    @Update
+    suspend fun updateLanguage(language: LanguageEntity)
+
+    @Delete
+    suspend fun deleteLanguage(language: LanguageEntity)
+
+    // Achievements
+
+    @Query("SELECT * FROM achievements ORDER BY id DESC")
+    fun getAllAchievements(): Flow<List<AchievementEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAchievement(achievement: AchievementEntity)
+
+    @Update
+    suspend fun updateAchievement(achievement: AchievementEntity)
+
+    @Delete
+    suspend fun deleteAchievement(achievement: AchievementEntity)
+}
