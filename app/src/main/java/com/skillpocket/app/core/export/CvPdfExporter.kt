@@ -1,4 +1,3 @@
-
 package com.skillpocket.app.core.export
 
 import android.content.Context
@@ -22,6 +21,7 @@ import com.skillpocket.app.data.local.AchievementEntity
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.util.Locale
 
 object CvPdfExporter {
@@ -93,27 +93,7 @@ object CvPdfExporter {
 
         val tempFile = File(exportDirectory, "${finalFile.name}.tmp")
 
-        val allText = buildCombinedText(
-            profile,
-            skills,
-            experiences,
-            education,
-            certificates,
-            languages,
-            achievements
-        )
-
-        val typeface = if (containsBengali(allText)) {
-            resolveBengaliTypeface(context)
-                ?: throw IOException(
-                    "Bengali font missing. Add fonts/NotoSansBengali-Regular.ttf " +
-                        "inside app/src/main/assets/."
-                )
-        } else {
-            Typeface.create("sans-serif", Typeface.NORMAL)
-        }
-
-        val paints = createPaints(typeface)
+        val paints = createPaints()
 
         val sections = buildSections(
             profile,
@@ -188,17 +168,13 @@ object CvPdfExporter {
         var page = createPage(document, pageNumber)
         var canvas = page.canvas
 
-        drawHeader(
-            canvas,
-            template,
-            profile,
-            paints,
-            pageNumber
-        )
+        drawHeader(canvas, template, profile, paints, pageNumber)
 
         var cursorY = initialContentY(template)
 
         fun nextPage() {
+
+            drawFooter(canvas, pageNumber, paints)
             document.finishPage(page)
 
             pageNumber++
@@ -210,13 +186,7 @@ object CvPdfExporter {
             page = createPage(document, pageNumber)
             canvas = page.canvas
 
-            drawHeader(
-                canvas,
-                template,
-                profile,
-                paints,
-                pageNumber
-            )
+            drawHeader(canvas, template, profile, paints, pageNumber)
 
             cursorY = 75f
         }
@@ -269,6 +239,11 @@ object CvPdfExporter {
                             .substring(start, end)
                             .trimEnd()
 
+                        if (line.isBlank()) {
+                            cursorY += 5f
+                            continue
+                        }
+
                         val lineLayout = createLayout(
                             line,
                             paints.body,
@@ -312,7 +287,6 @@ object CvPdfExporter {
         ).create()
 
         val page = document.startPage(info)
-
         page.canvas.drawColor(Color.WHITE)
 
         return page
@@ -365,7 +339,7 @@ object CvPdfExporter {
                 )
 
                 drawTextLayout(
-                    profile?.fullName ?: "Your Name",
+                    profile?.fullName?.ifBlank { "Your Name" } ?: "Your Name",
                     paints.white,
                     PAGE_MARGIN,
                     35f,
@@ -380,12 +354,7 @@ object CvPdfExporter {
                     PAGE_WIDTH - PAGE_MARGIN * 2
                 )
 
-                drawContactLines(
-                    canvas,
-                    profile,
-                    paints.white,
-                    112f
-                )
+                drawContactLines(canvas, profile, paints.white, 112f)
             }
 
             CvTemplate.EXECUTIVE -> {
@@ -399,7 +368,7 @@ object CvPdfExporter {
                 )
 
                 drawTextLayout(
-                    profile?.fullName ?: "Your Name",
+                    profile?.fullName?.ifBlank { "Your Name" } ?: "Your Name",
                     paints.white,
                     PAGE_MARGIN,
                     45f,
@@ -414,18 +383,13 @@ object CvPdfExporter {
                     PAGE_WIDTH - PAGE_MARGIN * 2
                 )
 
-                drawContactLines(
-                    canvas,
-                    profile,
-                    paints.white,
-                    135f
-                )
+                drawContactLines(canvas, profile, paints.white, 135f)
             }
 
             CvTemplate.MINIMAL -> {
 
                 drawTextLayout(
-                    profile?.fullName ?: "Your Name",
+                    profile?.fullName?.ifBlank { "Your Name" } ?: "Your Name",
                     paints.title,
                     PAGE_MARGIN,
                     35f,
@@ -440,12 +404,7 @@ object CvPdfExporter {
                     PAGE_WIDTH - PAGE_MARGIN * 2
                 )
 
-                drawContactLines(
-                    canvas,
-                    profile,
-                    paints.muted,
-                    112f
-                )
+                drawContactLines(canvas, profile, paints.muted, 112f)
 
                 canvas.drawLine(
                     PAGE_MARGIN,
@@ -540,36 +499,49 @@ object CvPdfExporter {
         return lineY + 12f
     }
 
-    private fun createPaints(typeface: Typeface): PdfPaints {
+    private fun createPaints(): PdfPaints {
+
+        // Use Android's default system fonts.
+        // No external font asset is required.
+
+        val regularTypeface = Typeface.create(
+            "sans-serif",
+            Typeface.NORMAL
+        )
+
+        val boldTypeface = Typeface.create(
+            "sans-serif",
+            Typeface.BOLD
+        )
 
         val title = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = COLOR_PRIMARY
             textSize = 25f
-            this.typeface = Typeface.create(typeface, Typeface.BOLD)
+            typeface = boldTypeface
         }
 
         val heading = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = COLOR_PRIMARY
             textSize = 12f
-            this.typeface = Typeface.create(typeface, Typeface.BOLD)
+            typeface = boldTypeface
         }
 
         val body = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = COLOR_TEXT
             textSize = 10.5f
-            this.typeface = typeface
+            typeface = regularTypeface
         }
 
         val muted = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = COLOR_MUTED
             textSize = 9f
-            this.typeface = typeface
+            typeface = regularTypeface
         }
 
         val white = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = COLOR_WHITE
             textSize = 10f
-            this.typeface = typeface
+            typeface = regularTypeface
         }
 
         val accent = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -584,13 +556,13 @@ object CvPdfExporter {
         }
 
         return PdfPaints(
-            title,
-            heading,
-            body,
-            muted,
-            accent,
-            divider,
-            white
+            title = title,
+            heading = heading,
+            body = body,
+            muted = muted,
+            accent = accent,
+            divider = divider,
+            white = white
         )
     }
 
@@ -835,139 +807,55 @@ object CvPdfExporter {
         return sections
     }
 
-    private fun buildCombinedText(
-        profile: ProfileEntity?,
-        skills: List<SkillEntity>,
-        experiences: List<ExperienceEntity>,
-        education: List<EducationEntity>,
-        certificates: List<CertificateEntity>,
-        languages: List<LanguageEntity>,
-        achievements: List<AchievementEntity>
-    ): String {
-
-        return buildString {
-
-            profile?.let {
-                append(it.fullName)
-                append(it.headline)
-                append(it.summary)
-                append(it.location)
-                append(it.website)
-            }
-
-            skills.forEach {
-                append(it.name)
-                append(it.category)
-            }
-
-            experiences.forEach {
-                append(it.role)
-                append(it.company)
-                append(it.period)
-                append(it.description)
-            }
-
-            education.forEach {
-                append(it.degree)
-                append(it.institution)
-                append(it.period)
-                append(it.grade)
-            }
-
-            certificates.forEach {
-                append(it.title)
-                append(it.issuer)
-                append(it.year)
-                append(it.credentialId)
-            }
-
-            languages.forEach {
-                append(it.language)
-                append(it.proficiency)
-            }
-
-            achievements.forEach {
-                append(it.title)
-                append(it.year)
-                append(it.details)
-            }
-        }
-    }
-
-    private fun containsBengali(text: String): Boolean {
-        return text.any {
-            it.code in 0x0980..0x09FF
-        }
-    }
-
-    private fun resolveBengaliTypeface(
-        context: Context
-    ): Typeface? {
-
-        val fontFiles = listOf(
-            "fonts/NotoSansBengali-Regular.ttf",
-            "fonts/HindSiliguri-Regular.ttf"
-        )
-
-        for (font in fontFiles) {
-            try {
-                return Typeface.createFromAsset(
-                    context.assets,
-                    font
-                )
-            } catch (_: Exception) {
-                // Try the next font.
-            }
-        }
-
-        return null
-    }
-
     private fun verifyPdfFile(file: File) {
 
         if (!file.exists() || file.length() < 20L) {
             throw IOException("Generated PDF file is empty or missing.")
         }
 
-        val bytes = file.readBytes()
+        RandomAccessFile(file, "r").use { input ->
 
-        val header = bytes
-            .take(5)
-            .toByteArray()
-            .toString(Charsets.US_ASCII)
+            val header = ByteArray(5)
+            input.readFully(header)
 
-        if (header != "%PDF-") {
-            throw IOException("Generated file is not a valid PDF.")
-        }
+            if (String(header, Charsets.US_ASCII) != "%PDF-") {
+                throw IOException("Generated file is not a valid PDF.")
+            }
 
-        var endIndex = bytes.lastIndex
+            var position = input.length() - 1
 
-        while (
-            endIndex >= 0 &&
-            (
-                bytes[endIndex] == 0x09.toByte() ||
-                bytes[endIndex] == 0x0A.toByte() ||
-                bytes[endIndex] == 0x0C.toByte() ||
-                bytes[endIndex] == 0x0D.toByte() ||
-                bytes[endIndex] == 0x20.toByte()
-            )
-        ) {
-            endIndex--
-        }
+            while (position >= 0) {
+                input.seek(position)
 
-        val eof = "%%EOF".toByteArray(Charsets.US_ASCII)
+                val value = input.read()
 
-        if (endIndex < eof.size - 1) {
-            throw IOException("PDF file is incomplete.")
-        }
+                if (
+                    value != 0x09 &&
+                    value != 0x0A &&
+                    value != 0x0C &&
+                    value != 0x0D &&
+                    value != 0x20
+                ) {
+                    break
+                }
 
-        val actualEnd = bytes.copyOfRange(
-            endIndex - eof.size + 1,
-            endIndex + 1
-        )
+                position--
+            }
 
-        if (!actualEnd.contentEquals(eof)) {
-            throw IOException("PDF file is incomplete or corrupted.")
+            val eof = "%%EOF".toByteArray(Charsets.US_ASCII)
+
+            if (position < eof.size - 1) {
+                throw IOException("PDF file is incomplete.")
+            }
+
+            val actualEnd = ByteArray(eof.size)
+
+            input.seek(position - eof.size + 1)
+            input.readFully(actualEnd)
+
+            if (!actualEnd.contentEquals(eof)) {
+                throw IOException("PDF file is incomplete or corrupted.")
+            }
         }
     }
 }
