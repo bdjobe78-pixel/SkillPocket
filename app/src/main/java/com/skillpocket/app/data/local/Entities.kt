@@ -1,59 +1,88 @@
-package com.skillpocket.app.core.datastore
 
-import android.content.Context
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
-import com.skillpocket.app.core.model.AppLanguage
-import com.skillpocket.app.core.model.AppThemeMode
-import com.skillpocket.app.core.model.CvTemplate
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+package com.skillpocket.app.data.local
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "skillpocket_prefs"
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "profile")
+data class ProfileEntity(
+    @PrimaryKey
+    val id: Int = 1,
+    val fullName: String = "",
+    val headline: String = "",
+    val email: String = "",
+    val phone: String = "",
+    val location: String = "",
+    val website: String = "",
+    val summary: String = "",
+    val avatarPath: String? = null
 )
 
-class PreferencesManager(private val context: Context) {
+@Entity(tableName = "skills")
+data class SkillEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val name: String = "",
+    val category: String = "",
+    val levelPercent: Int = 0
+)
 
-    private object Keys {
-        val THEME_MODE = stringPreferencesKey("theme_mode")
-        val LANGUAGE = stringPreferencesKey("language")
-        val CV_TEMPLATE = stringPreferencesKey("cv_template")
-        val PORTFOLIO_HEADLINE = stringPreferencesKey("portfolio_headline")
-    }
+@Entity(tableName = "experiences")
+data class ExperienceEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val role: String = "",
+    val company: String = "",
+    val period: String = "",
+    val description: String = ""
+)
 
-    val themeMode: Flow<AppThemeMode> = context.dataStore.data.map { prefs ->
-        AppThemeMode.from(prefs[Keys.THEME_MODE])
-    }
+@Entity(tableName = "education")
+data class EducationEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val degree: String = "",
+    val institution: String = "",
+    val period: String = "",
+    val grade: String = ""
+)
 
-    val language: Flow<AppLanguage> = context.dataStore.data.map { prefs ->
-        AppLanguage.from(prefs[Keys.LANGUAGE])
-    }
+@Entity(tableName = "projects")
+data class ProjectEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val title: String = "",
+    val role: String = "",
+    val summary: String = "",
+    val techStack: String = "",
+    val link: String = "",
+    val highlights: String = "",
+    val imagePath: String? = null
+)
 
-    val cvTemplate: Flow<CvTemplate> = context.dataStore.data.map { prefs ->
-        CvTemplate.from(prefs[Keys.CV_TEMPLATE])
-    }
+@Entity(tableName = "certificates")
+data class CertificateEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val title: String = "",
+    val issuer: String = "",
+    val year: String = "",
+    val credentialId: String = ""
+)
 
-    val portfolioHeadline: Flow<String> = context.dataStore.data.map { prefs ->
-        prefs[Keys.PORTFOLIO_HEADLINE] ?: ""
-    }
+@Entity(tableName = "languages")
+data class LanguageEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val language: String = "",
+    val proficiency: String = ""
+)
 
-    suspend fun setThemeMode(mode: AppThemeMode) {
-        context.dataStore.edit { it[Keys.THEME_MODE] = mode.storageValue }
-    }
-
-    suspend fun setLanguage(language: AppLanguage) {
-        context.dataStore.edit { it[Keys.LANGUAGE] = language.tag }
-    }
-
-    suspend fun setCvTemplate(template: CvTemplate) {
-        context.dataStore.edit { it[Keys.CV_TEMPLATE] = template.key }
-    }
-
-    suspend fun setPortfolioHeadline(headline: String) {
-        context.dataStore.edit { it[Keys.PORTFOLIO_HEADLINE] = headline }
-    }
-}
+@Entity(tableName = "achievements")
+data class AchievementEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val title: String = "",
+    val year: String = "",
+    val details: String = ""
+)
