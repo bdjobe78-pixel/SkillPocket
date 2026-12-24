@@ -1,14 +1,20 @@
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.unit.dpdpdppackage com.skillpocket.app.navigation
+package com.skillpocket.app.navigation
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.navigation.NavType
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.skillpocket.app.ui.screens.HomeScreen
 import com.skillpocket.app.ui.viewmodel.SkillPocketViewModel
 
@@ -31,59 +37,51 @@ fun SkillPocketNavGraph(
         }
 
         composable("profile") {
-            PlaceholderScreen(
-                title = "My Profile",
-                onBack = { navController.popBackStack() }
-            )
+            PlaceholderScreen("My Profile") {
+                navController.popBackStack()
+            }
         }
 
         composable("skills") {
-            PlaceholderScreen(
-                title = "My Skills",
-                onBack = { navController.popBackStack() }
-            )
+            PlaceholderScreen("My Skills") {
+                navController.popBackStack()
+            }
         }
 
         composable("experience") {
-            PlaceholderScreen(
-                title = "Experience",
-                onBack = { navController.popBackStack() }
-            )
+            PlaceholderScreen("Experience") {
+                navController.popBackStack()
+            }
         }
 
         composable("education") {
-            PlaceholderScreen(
-                title = "Education",
-                onBack = { navController.popBackStack() }
-            )
+            PlaceholderScreen("Education") {
+                navController.popBackStack()
+            }
         }
 
         composable("projects") {
-            PlaceholderScreen(
-                title = "Projects",
-                onBack = { navController.popBackStack() }
-            )
+            PlaceholderScreen("Projects") {
+                navController.popBackStack()
+            }
         }
 
         composable("certificates") {
-            PlaceholderScreen(
-                title = "Certificates",
-                onBack = { navController.popBackStack() }
-            )
+            PlaceholderScreen("Certificates") {
+                navController.popBackStack()
+            }
         }
 
         composable("cv") {
-            PlaceholderScreen(
-                title = "Build CV",
-                onBack = { navController.popBackStack() }
-            )
+            PlaceholderScreen("Build CV") {
+                navController.popBackStack()
+            }
         }
 
         composable("portfolio") {
-            PlaceholderScreen(
-                title = "Portfolio",
-                onBack = { navController.popBackStack() }
-            )
+            PlaceholderScreen("Portfolio") {
+                navController.popBackStack()
+            }
         }
     }
 }
@@ -93,25 +91,21 @@ private fun PlaceholderScreen(
     title: String,
     onBack: () -> Unit
 ) {
-    androidx.compose.foundation.layout.Column(
-        modifier = androidx.compose.ui.Modifier
+    Column(
+        modifier = Modifier
             .fillMaxSize()
             .padding(24.dp),
-        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
+        verticalArrangement = Arrangement.Center
     ) {
-        androidx.compose.material3.Text(
+        Text(
             text = title,
-            style = androidx.compose.material3.MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium
         )
 
-        androidx.compose.foundation.layout.Spacer(
-            modifier = androidx.compose.ui.Modifier.height(20.dp)
-        )
+        Spacer(modifier = Modifier.height(20.dp))
 
-        androidx.compose.material3.Button(
-            onClick = onBack
-        ) {
-            androidx.compose.material3.Text("Back to Dashboard")
+        Button(onClick = onBack) {
+            Text("Back to Dashboard")
         }
     }
 }
