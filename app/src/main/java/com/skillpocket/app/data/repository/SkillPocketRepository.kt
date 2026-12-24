@@ -1,141 +1,129 @@
 
 package com.skillpocket.app.data.repository
 
-import com.skillpocket.app.data.local.AchievementEntity
-import com.skillpocket.app.data.local.CertificateEntity
-import com.skillpocket.app.data.local.EducationEntity
-import com.skillpocket.app.data.local.ExperienceEntity
-import com.skillpocket.app.data.local.LanguageEntity
-import com.skillpocket.app.data.local.ProfileEntity
-import com.skillpocket.app.data.local.ProjectEntity
-import com.skillpocket.app.data.local.SkillEntity
-import com.skillpocket.app.data.local.SkillPocketDao
+import com.skillpocket.app.core.model.BackupPayload
+import com.skillpocket.app.data.local.*
+import kotlinx.coroutines.flow.Flow
 
-class SkillPocketRepository(
-    private val dao: SkillPocketDao
-) {
+class SkillPocketRepository(private val dao: SkillPocketDao) {
+
+    // Observe data
+
+    fun observeProfile(): Flow<ProfileEntity?> =
+        dao.observeProfile()
+
+    fun observeSkills(): Flow<List<SkillEntity>> =
+        dao.observeSkills()
+
+    fun observeExperiences(): Flow<List<ExperienceEntity>> =
+        dao.observeExperiences()
+
+    fun observeEducation(): Flow<List<EducationEntity>> =
+        dao.observeEducation()
+
+    fun observeProjects(): Flow<List<ProjectEntity>> =
+        dao.observeProjects()
+
+    fun observeCertificates(): Flow<List<CertificateEntity>> =
+        dao.observeCertificates()
+
+    fun observeLanguages(): Flow<List<LanguageEntity>> =
+        dao.observeLanguages()
+
+    fun observeAchievements(): Flow<List<AchievementEntity>> =
+        dao.observeAchievements()
 
     // Profile
 
-    val profile = dao.getProfile()
-
     suspend fun saveProfile(profile: ProfileEntity) {
-        dao.saveProfile(profile)
-    }
-
-    suspend fun updateProfile(profile: ProfileEntity) {
-        dao.updateProfile(profile)
+        dao.upsertProfile(profile.copy(id = 1))
     }
 
     // Skills
 
-    val skills = dao.getAllSkills()
+    suspend fun addOrUpdateSkill(item: SkillEntity) =
+        dao.upsertSkill(item)
 
-    suspend fun insertSkill(skill: SkillEntity) {
-        dao.insertSkill(skill)
-    }
-
-    suspend fun updateSkill(skill: SkillEntity) {
-        dao.updateSkill(skill)
-    }
-
-    suspend fun deleteSkill(skill: SkillEntity) {
-        dao.deleteSkill(skill)
-    }
+    suspend fun deleteSkill(item: SkillEntity) =
+        dao.deleteSkill(item)
 
     // Experiences
 
-    val experiences = dao.getAllExperiences()
+    suspend fun addOrUpdateExperience(item: ExperienceEntity) =
+        dao.upsertExperience(item)
 
-    suspend fun insertExperience(experience: ExperienceEntity) {
-        dao.insertExperience(experience)
-    }
-
-    suspend fun updateExperience(experience: ExperienceEntity) {
-        dao.updateExperience(experience)
-    }
-
-    suspend fun deleteExperience(experience: ExperienceEntity) {
-        dao.deleteExperience(experience)
-    }
+    suspend fun deleteExperience(item: ExperienceEntity) =
+        dao.deleteExperience(item)
 
     // Education
 
-    val education = dao.getAllEducation()
+    suspend fun addOrUpdateEducation(item: EducationEntity) =
+        dao.upsertEducation(item)
 
-    suspend fun insertEducation(item: EducationEntity) {
-        dao.insertEducation(item)
-    }
-
-    suspend fun updateEducation(item: EducationEntity) {
-        dao.updateEducation(item)
-    }
-
-    suspend fun deleteEducation(item: EducationEntity) {
+    suspend fun deleteEducation(item: EducationEntity) =
         dao.deleteEducation(item)
-    }
 
     // Projects
 
-    val projects = dao.getAllProjects()
+    suspend fun addOrUpdateProject(item: ProjectEntity) =
+        dao.upsertProject(item)
 
-    suspend fun insertProject(project: ProjectEntity) {
-        dao.insertProject(project)
-    }
-
-    suspend fun updateProject(project: ProjectEntity) {
-        dao.updateProject(project)
-    }
-
-    suspend fun deleteProject(project: ProjectEntity) {
-        dao.deleteProject(project)
-    }
+    suspend fun deleteProject(item: ProjectEntity) =
+        dao.deleteProject(item)
 
     // Certificates
 
-    val certificates = dao.getAllCertificates()
+    suspend fun addOrUpdateCertificate(item: CertificateEntity) =
+        dao.upsertCertificate(item)
 
-    suspend fun insertCertificate(certificate: CertificateEntity) {
-        dao.insertCertificate(certificate)
-    }
-
-    suspend fun updateCertificate(certificate: CertificateEntity) {
-        dao.updateCertificate(certificate)
-    }
-
-    suspend fun deleteCertificate(certificate: CertificateEntity) {
-        dao.deleteCertificate(certificate)
-    }
+    suspend fun deleteCertificate(item: CertificateEntity) =
+        dao.deleteCertificate(item)
 
     // Languages
 
-    val languages = dao.getAllLanguages()
+    suspend fun addOrUpdateLanguage(item: LanguageEntity) =
+        dao.upsertLanguage(item)
 
-    suspend fun insertLanguage(language: LanguageEntity) {
-        dao.insertLanguage(language)
-    }
-
-    suspend fun updateLanguage(language: LanguageEntity) {
-        dao.updateLanguage(language)
-    }
-
-    suspend fun deleteLanguage(language: LanguageEntity) {
-        dao.deleteLanguage(language)
-    }
+    suspend fun deleteLanguage(item: LanguageEntity) =
+        dao.deleteLanguage(item)
 
     // Achievements
 
-    val achievements = dao.getAllAchievements()
+    suspend fun addOrUpdateAchievement(item: AchievementEntity) =
+        dao.upsertAchievement(item)
 
-    suspend fun insertAchievement(achievement: AchievementEntity) {
-        dao.insertAchievement(achievement)
-    }
+    suspend fun deleteAchievement(item: AchievementEntity) =
+        dao.deleteAchievement(item)
 
-    suspend fun updateAchievement(achievement: AchievementEntity) {
-        dao.updateAchievement(achievement)
-    }
+    // Create backup
 
-    suspend fun deleteAchievement(achievement: AchievementEntity) {
-        dao.deleteAchievement(achievement)
+    suspend fun buildBackupPayload(
+        appVersion: String
+    ): BackupPayload = BackupPayload(
+        exportedAtEpochMs = System.currentTimeMillis(),
+        appVersion = appVersion,
+        profile = dao.getProfileOnce(),
+        skills = dao.getSkillsOnce(),
+        experiences = dao.getExperiencesOnce(),
+        education = dao.getEducationOnce(),
+        projects = dao.getProjectsOnce(),
+        certificates = dao.getCertificatesOnce(),
+        languages = dao.getLanguagesOnce(),
+        achievements = dao.getAchievementsOnce()
+    )
+
+    // Restore backup
+
+    suspend fun restoreBackupPayload(payload: BackupPayload) {
+        dao.replaceAllData(
+            profile = payload.profile,
+            skills = payload.skills,
+            experiences = payload.experiences,
+            education = payload.education,
+            projects = payload.projects,
+            certificates = payload.certificates,
+            languages = payload.languages,
+            achievements = payload.achievements
+        )
     }
 }
