@@ -6,6 +6,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -15,24 +16,27 @@ interface SkillPocketDao {
     // Profile
 
     @Query("SELECT * FROM profile WHERE id = 1 LIMIT 1")
-    fun getProfile(): Flow<ProfileEntity?>
+    fun observeProfile(): Flow<ProfileEntity?>
+
+    @Query("SELECT * FROM profile WHERE id = 1 LIMIT 1")
+    suspend fun getProfileOnce(): ProfileEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveProfile(profile: ProfileEntity)
-
-    @Update
-    suspend fun updateProfile(profile: ProfileEntity)
+    suspend fun upsertProfile(profile: ProfileEntity)
 
     // Skills
 
     @Query("SELECT * FROM skills ORDER BY id DESC")
-    fun getAllSkills(): Flow<List<SkillEntity>>
+    fun observeSkills(): Flow<List<SkillEntity>>
+
+    @Query("SELECT * FROM skills ORDER BY id DESC")
+    suspend fun getSkillsOnce(): List<SkillEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSkill(skill: SkillEntity)
+    suspend fun upsertSkill(skill: SkillEntity)
 
-    @Update
-    suspend fun updateSkill(skill: SkillEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertSkills(skills: List<SkillEntity>)
 
     @Delete
     suspend fun deleteSkill(skill: SkillEntity)
@@ -40,84 +44,161 @@ interface SkillPocketDao {
     // Experiences
 
     @Query("SELECT * FROM experiences ORDER BY id DESC")
-    fun getAllExperiences(): Flow<List<ExperienceEntity>>
+    fun observeExperiences(): Flow<List<ExperienceEntity>>
+
+    @Query("SELECT * FROM experiences ORDER BY id DESC")
+    suspend fun getExperiencesOnce(): List<ExperienceEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertExperience(experience: ExperienceEntity)
+    suspend fun upsertExperience(item: ExperienceEntity)
 
-    @Update
-    suspend fun updateExperience(experience: ExperienceEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertExperiences(items: List<ExperienceEntity>)
 
     @Delete
-    suspend fun deleteExperience(experience: ExperienceEntity)
+    suspend fun deleteExperience(item: ExperienceEntity)
 
     // Education
 
     @Query("SELECT * FROM education ORDER BY id DESC")
-    fun getAllEducation(): Flow<List<EducationEntity>>
+    fun observeEducation(): Flow<List<EducationEntity>>
+
+    @Query("SELECT * FROM education ORDER BY id DESC")
+    suspend fun getEducationOnce(): List<EducationEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertEducation(education: EducationEntity)
+    suspend fun upsertEducation(item: EducationEntity)
 
-    @Update
-    suspend fun updateEducation(education: EducationEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertEducations(items: List<EducationEntity>)
 
     @Delete
-    suspend fun deleteEducation(education: EducationEntity)
+    suspend fun deleteEducation(item: EducationEntity)
 
     // Projects
 
     @Query("SELECT * FROM projects ORDER BY id DESC")
-    fun getAllProjects(): Flow<List<ProjectEntity>>
+    fun observeProjects(): Flow<List<ProjectEntity>>
+
+    @Query("SELECT * FROM projects ORDER BY id DESC")
+    suspend fun getProjectsOnce(): List<ProjectEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertProject(project: ProjectEntity)
+    suspend fun upsertProject(item: ProjectEntity)
 
-    @Update
-    suspend fun updateProject(project: ProjectEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertProjects(items: List<ProjectEntity>)
 
     @Delete
-    suspend fun deleteProject(project: ProjectEntity)
+    suspend fun deleteProject(item: ProjectEntity)
 
     // Certificates
 
     @Query("SELECT * FROM certificates ORDER BY id DESC")
-    fun getAllCertificates(): Flow<List<CertificateEntity>>
+    fun observeCertificates(): Flow<List<CertificateEntity>>
+
+    @Query("SELECT * FROM certificates ORDER BY id DESC")
+    suspend fun getCertificatesOnce(): List<CertificateEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertCertificate(certificate: CertificateEntity)
+    suspend fun upsertCertificate(item: CertificateEntity)
 
-    @Update
-    suspend fun updateCertificate(certificate: CertificateEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCertificates(items: List<CertificateEntity>)
 
     @Delete
-    suspend fun deleteCertificate(certificate: CertificateEntity)
+    suspend fun deleteCertificate(item: CertificateEntity)
 
     // Languages
 
     @Query("SELECT * FROM languages ORDER BY id DESC")
-    fun getAllLanguages(): Flow<List<LanguageEntity>>
+    fun observeLanguages(): Flow<List<LanguageEntity>>
+
+    @Query("SELECT * FROM languages ORDER BY id DESC")
+    suspend fun getLanguagesOnce(): List<LanguageEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertLanguage(language: LanguageEntity)
+    suspend fun upsertLanguage(item: LanguageEntity)
 
-    @Update
-    suspend fun updateLanguage(language: LanguageEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertLanguages(items: List<LanguageEntity>)
 
     @Delete
-    suspend fun deleteLanguage(language: LanguageEntity)
+    suspend fun deleteLanguage(item: LanguageEntity)
 
     // Achievements
 
     @Query("SELECT * FROM achievements ORDER BY id DESC")
-    fun getAllAchievements(): Flow<List<AchievementEntity>>
+    fun observeAchievements(): Flow<List<AchievementEntity>>
+
+    @Query("SELECT * FROM achievements ORDER BY id DESC")
+    suspend fun getAchievementsOnce(): List<AchievementEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAchievement(achievement: AchievementEntity)
+    suspend fun upsertAchievement(item: AchievementEntity)
 
-    @Update
-    suspend fun updateAchievement(achievement: AchievementEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAchievements(items: List<AchievementEntity>)
 
     @Delete
-    suspend fun deleteAchievement(achievement: AchievementEntity)
+    suspend fun deleteAchievement(item: AchievementEntity)
+
+    // Clear all tables
+
+    @Query("DELETE FROM profile")
+    suspend fun clearProfile()
+
+    @Query("DELETE FROM skills")
+    suspend fun clearSkills()
+
+    @Query("DELETE FROM experiences")
+    suspend fun clearExperiences()
+
+    @Query("DELETE FROM education")
+    suspend fun clearEducation()
+
+    @Query("DELETE FROM projects")
+    suspend fun clearProjects()
+
+    @Query("DELETE FROM certificates")
+    suspend fun clearCertificates()
+
+    @Query("DELETE FROM languages")
+    suspend fun clearLanguages()
+
+    @Query("DELETE FROM achievements")
+    suspend fun clearAchievements()
+
+    // Restore complete backup
+
+    @Transaction
+    suspend fun replaceAllData(
+        profile: ProfileEntity?,
+        skills: List<SkillEntity>,
+        experiences: List<ExperienceEntity>,
+        education: List<EducationEntity>,
+        projects: List<ProjectEntity>,
+        certificates: List<CertificateEntity>,
+        languages: List<LanguageEntity>,
+        achievements: List<AchievementEntity>
+    ) {
+        clearProfile()
+        clearSkills()
+        clearExperiences()
+        clearEducation()
+        clearProjects()
+        clearCertificates()
+        clearLanguages()
+        clearAchievements()
+
+        if (profile != null) upsertProfile(profile)
+
+        if (skills.isNotEmpty()) upsertSkills(skills)
+        if (experiences.isNotEmpty()) upsertExperiences(experiences)
+        if (education.isNotEmpty()) upsertEducations(education)
+        if (projects.isNotEmpty()) upsertProjects(projects)
+        if (certificates.isNotEmpty()) upsertCertificates(certificates)
+        if (languages.isNotEmpty()) upsertLanguages(languages)
+        if (achievements.isNotEmpty()) upsertAchievements(achievements)
+    }
 }
