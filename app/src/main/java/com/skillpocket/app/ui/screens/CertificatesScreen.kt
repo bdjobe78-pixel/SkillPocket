@@ -1,0 +1,106 @@
+package com.skillpocket.app.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.skillpocket.app.data.local.CertificateEntity
+import com.skillpocket.app.ui.viewmodel.SkillPocketViewModel
+import kotlinx.coroutines.launch
+
+@Composable
+fun CertificatesScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
+    val items by viewModel.certificates.collectAsState(initial = emptyList())
+    var form by remember { mutableStateOf(CertificateEntity()) }
+    val scope = rememberCoroutineScope()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        TextButton(onClick = onBack) { Text("← Back to Dashboard") }
+        Text("Certificates", style = MaterialTheme.typography.headlineMedium)
+
+        Input("Certificate title", form.title) { form = form.copy(title = it) }
+        Input("Issued by", form.issuer) { form = form.copy(issuer = it) }
+        Input("Year", form.year) { form = form.copy(year = it) }
+        Input("Credential ID", form.credentialId) { form = form.copy(credentialId = it) }
+
+        Button(
+            onClick = {
+                val item = form
+                form = CertificateEntity()
+                scope.launch { viewModel.repository.addOrUpdateCertificate(item) }
+            },
+            enabled = form.title.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Add Certificate") }
+
+        items.forEach { item ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(item.title, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            listOf(item.issuer, item.year)
+                                .filter { it.isNotBlank() }
+                                .joinToString(" • ")
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            scope.launch { viewModel.repository.deleteCertificate(item) }
+                        }
+                    ) { Text("Delete") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Input(
+    label: String,
+    value: String,
+    lines: Int = 1,
+    onChange: (String) -> Unit
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        label = { Text(label) },
+        singleLine = lines == 1,
+        minLines = lines,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
