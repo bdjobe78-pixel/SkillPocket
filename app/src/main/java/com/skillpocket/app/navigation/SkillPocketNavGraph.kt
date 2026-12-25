@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.skillpocket.app.ui.screens.HomeScreen
 import com.skillpocket.app.ui.screens.ProfileScreen
+import com.skillpocket.app.ui.screens.SkillsScreen
 import com.skillpocket.app.ui.viewmodel.SkillPocketViewModel
 
 @Composable
@@ -24,6 +25,7 @@ fun SkillPocketNavGraph(
     viewModel: SkillPocketViewModel
 ) {
     val navController = rememberNavController()
+    val back: () -> Unit = { navController.popBackStack() }
 
     NavHost(
         navController = navController,
@@ -36,54 +38,14 @@ fun SkillPocketNavGraph(
                 }
             )
         }
-
-        composable("profile") {
-            ProfileScreen(viewModel) {
-                navController.popBackStack()
-            }
-        }
-
-        composable("skills") {
-            PlaceholderScreen("My Skills") {
-                navController.popBackStack()
-            }
-        }
-
-        composable("experience") {
-            PlaceholderScreen("Experience") {
-                navController.popBackStack()
-            }
-        }
-
-        composable("education") {
-            PlaceholderScreen("Education") {
-                navController.popBackStack()
-            }
-        }
-
-        composable("projects") {
-            PlaceholderScreen("Projects") {
-                navController.popBackStack()
-            }
-        }
-
-        composable("certificates") {
-            PlaceholderScreen("Certificates") {
-                navController.popBackStack()
-            }
-        }
-
-        composable("cv") {
-            PlaceholderScreen("Build CV") {
-                navController.popBackStack()
-            }
-        }
-
-        composable("portfolio") {
-            PlaceholderScreen("Portfolio") {
-                navController.popBackStack()
-            }
-        }
+        composable("profile") { ProfileScreen(viewModel, back) }
+        composable("skills") { SkillsScreen(viewModel, back) }
+        composable("experience") { PlaceholderScreen("Experience", back) }
+        composable("education") { PlaceholderScreen("Education", back) }
+        composable("projects") { PlaceholderScreen("Projects", back) }
+        composable("certificates") { PlaceholderScreen("Certificates", back) }
+        composable("cv") { PlaceholderScreen("Build CV", back) }
+        composable("portfolio") { PlaceholderScreen("Portfolio", back) }
     }
 }
 
@@ -102,9 +64,7 @@ private fun PlaceholderScreen(
             text = title,
             style = MaterialTheme.typography.headlineMedium
         )
-
         Spacer(modifier = Modifier.height(20.dp))
-
         Button(onClick = onBack) {
             Text("Back to Dashboard")
         }
