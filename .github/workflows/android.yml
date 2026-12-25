@@ -1,4 +1,3 @@
-
 name: SkillPocket Android Build
 
 on:
@@ -9,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_USER_HOME: /home/runner/.android
 
     steps:
       - uses: actions/checkout@v4
@@ -22,8 +23,20 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Restore signing key
+        env:
+          KEY: ${{ secrets.DEBUG_KEYSTORE }}
+        run: |
+          mkdir -p "$ANDROID_USER_HOME"
+          echo "$KEY" | base64 -d > "$ANDROID_USER_HOME/debug.keystore"
+
       - name: Build APK
         run: gradle assembleDebug
+
+      - name: Check signature
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $APKSIGNER verify --print-certs app/build/outputs/apk/debug/*.apk | grep edb4f4ec814a5e4099ff6ad1c5a2cd4108b51f7a95c7ec04beb6c4296149bac8
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
