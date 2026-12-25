@@ -339,6 +339,7 @@ object CvPdfExporter {
                 )
 
                 drawTextLayout(
+                    canvas,
                     profile?.fullName?.ifBlank { "Your Name" } ?: "Your Name",
                     paints.white,
                     PAGE_MARGIN,
@@ -347,6 +348,7 @@ object CvPdfExporter {
                 )
 
                 drawTextLayout(
+                    canvas,
                     profile?.headline.orEmpty(),
                     paints.white,
                     PAGE_MARGIN,
@@ -368,6 +370,7 @@ object CvPdfExporter {
                 )
 
                 drawTextLayout(
+                    canvas,
                     profile?.fullName?.ifBlank { "Your Name" } ?: "Your Name",
                     paints.white,
                     PAGE_MARGIN,
@@ -376,6 +379,7 @@ object CvPdfExporter {
                 )
 
                 drawTextLayout(
+                    canvas,
                     profile?.headline.orEmpty(),
                     paints.white,
                     PAGE_MARGIN,
@@ -389,6 +393,7 @@ object CvPdfExporter {
             CvTemplate.MINIMAL -> {
 
                 drawTextLayout(
+                    canvas,
                     profile?.fullName?.ifBlank { "Your Name" } ?: "Your Name",
                     paints.title,
                     PAGE_MARGIN,
@@ -397,6 +402,7 @@ object CvPdfExporter {
                 )
 
                 drawTextLayout(
+                    canvas,
                     profile?.headline.orEmpty(),
                     paints.muted,
                     PAGE_MARGIN,
