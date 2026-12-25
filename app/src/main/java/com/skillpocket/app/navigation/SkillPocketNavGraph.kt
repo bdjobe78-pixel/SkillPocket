@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.skillpocket.app.ui.screens.ExperienceScreen
 import com.skillpocket.app.ui.screens.HomeScreen
 import com.skillpocket.app.ui.screens.ProfileScreen
 import com.skillpocket.app.ui.screens.SkillsScreen
@@ -40,7 +41,7 @@ fun SkillPocketNavGraph(
         }
         composable("profile") { ProfileScreen(viewModel, back) }
         composable("skills") { SkillsScreen(viewModel, back) }
-        composable("experience") { PlaceholderScreen("Experience", back) }
+        composable("experience") { ExperienceScreen(viewModel, back) }
         composable("education") { PlaceholderScreen("Education", back) }
         composable("projects") { PlaceholderScreen("Projects", back) }
         composable("certificates") { PlaceholderScreen("Certificates", back) }
