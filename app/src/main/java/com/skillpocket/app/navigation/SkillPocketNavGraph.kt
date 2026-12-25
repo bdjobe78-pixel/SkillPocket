@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.skillpocket.app.ui.screens.HomeScreen
+import com.skillpocket.app.ui.screens.ProfileScreen
 import com.skillpocket.app.ui.viewmodel.SkillPocketViewModel
 
 @Composable
@@ -37,7 +38,7 @@ fun SkillPocketNavGraph(
         }
 
         composable("profile") {
-            PlaceholderScreen("My Profile") {
+            ProfileScreen(viewModel) {
                 navController.popBackStack()
             }
         }
