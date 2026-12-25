@@ -1,25 +1,17 @@
 package com.skillpocket.app.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.skillpocket.app.ui.screens.CertificatesScreen
 import com.skillpocket.app.ui.screens.CvScreen
 import com.skillpocket.app.ui.screens.EducationScreen
 import com.skillpocket.app.ui.screens.ExperienceScreen
 import com.skillpocket.app.ui.screens.HomeScreen
+import com.skillpocket.app.ui.screens.PortfolioScreen
 import com.skillpocket.app.ui.screens.ProfileScreen
+import com.skillpocket.app.ui.screens.ProjectsScreen
 import com.skillpocket.app.ui.screens.SkillsScreen
 import com.skillpocket.app.ui.viewmodel.SkillPocketViewModel
 
@@ -45,31 +37,9 @@ fun SkillPocketNavGraph(
         composable("skills") { SkillsScreen(viewModel, back) }
         composable("experience") { ExperienceScreen(viewModel, back) }
         composable("education") { EducationScreen(viewModel, back) }
-        composable("projects") { PlaceholderScreen("Projects", back) }
-        composable("certificates") { PlaceholderScreen("Certificates", back) }
+        composable("projects") { ProjectsScreen(viewModel, back) }
+        composable("certificates") { CertificatesScreen(viewModel, back) }
         composable("cv") { CvScreen(viewModel, back) }
-        composable("portfolio") { PlaceholderScreen("Portfolio", back) }
-    }
-}
-
-@Composable
-private fun PlaceholderScreen(
-    title: String,
-    onBack: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        Button(onClick = onBack) {
-            Text("Back to Dashboard")
-        }
+        composable("portfolio") { PortfolioScreen(viewModel, back) }
     }
 }
