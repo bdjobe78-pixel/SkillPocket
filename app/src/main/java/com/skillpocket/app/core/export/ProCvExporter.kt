@@ -7,6 +7,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import com.skillpocket.app.core.model.CvTemplate
 import com.skillpocket.app.data.local.*
+import com.skillpocket.app.ui.screens.tr
 import java.io.File
 
 object ProCvExporter {
@@ -141,12 +142,12 @@ object ProCvExporter {
         }
 
         if (p.summary.isNotBlank()) {
-            section("Profile")
+            section(tr("Profile"))
             text(p.summary, paint(10.5f, dark))
         }
 
         if (experiences.isNotEmpty()) {
-            section("Work Experience")
+            section(tr("Work Experience"))
             experiences.forEachIndexed { i, it ->
                 entry(it.period, it.company.ifBlank { it.role },
                     if (it.company.isBlank()) "" else it.role,
@@ -155,7 +156,7 @@ object ProCvExporter {
         }
 
         if (education.isNotEmpty()) {
-            section("Education")
+            section(tr("Education"))
             education.forEachIndexed { i, it ->
                 entry(it.period, it.institution.ifBlank { it.degree },
                     if (it.institution.isBlank()) "" else it.degree,
@@ -165,7 +166,7 @@ object ProCvExporter {
         }
 
         if (skills.isNotEmpty()) {
-            section("Skills")
+            section(tr("Skills"))
             skills.groupBy { it.category.trim() }.forEach { (category, list) ->
                 list.forEachIndexed { i, skill ->
                     room(24f)
@@ -185,7 +186,7 @@ object ProCvExporter {
         }
 
         if (certificates.isNotEmpty()) {
-            section("Certificates")
+            section(tr("Certificates"))
             certificates.forEachIndexed { i, it ->
                 entry(it.year, it.title, it.issuer, "", i == certificates.lastIndex)
             }
@@ -199,7 +200,7 @@ object ProCvExporter {
         text("Date: $date", paint(10f, dark), gap = 28f)
         page.canvas.drawRect(M, y, M + 150f, y + 1f, fill(grey))
         y += 4f
-        text("Signature", paint(9.5f, grey))
+        text(tr("Signature"), paint(9.5f, grey))
 
         document.finishPage(page)
 
