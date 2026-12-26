@@ -73,30 +73,30 @@ fun BackupSection(viewModel: SkillPocketViewModel) {
         }
     }
 
-    Text("Backup & Restore", style = MaterialTheme.typography.titleMedium)
+    Text(tr("Backup & Restore"), style = MaterialTheme.typography.titleMedium)
     OutlinedButton(
         onClick = { create.launch("SkillPocket-backup.json") },
         modifier = Modifier.fillMaxWidth()
-    ) { Text("Backup my data") }
+    ) { Text(tr("Backup my data")) }
     OutlinedButton(
         onClick = { confirm = true },
         modifier = Modifier.fillMaxWidth()
-    ) { Text("Restore from backup") }
-    Text(message)
+    ) { Text(tr("Restore from backup")) }
+    Text(tr(message))
 
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("Restore backup?") },
-            text = { Text("Current data in the app will be replaced.") },
+            title = { Text(tr("Restore backup?")) },
+            text = { Text(tr("Current data in the app will be replaced.")) },
             confirmButton = {
                 TextButton(onClick = {
                     confirm = false
                     open.launch(arrayOf("*/*"))
-                }) { Text("Choose file") }
+                }) { Text(tr("Choose file")) }
             },
             dismissButton = {
-                TextButton(onClick = { confirm = false }) { Text("Cancel") }
+                TextButton(onClick = { confirm = false }) { Text(tr("Cancel")) }
             }
         )
     }

@@ -52,7 +52,7 @@ fun ProfileScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("← Back to Dashboard") }
+        TextButton(onClick = onBack) { Text(tr("← Back to Dashboard")) }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -77,7 +77,7 @@ fun ProfileScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
                 }
             },
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Save") }
+        ) { Text(tr("Save")) }
 
         Text(message, color = MaterialTheme.colorScheme.primary)
 
@@ -95,7 +95,7 @@ private fun Field(
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(label) },
+        label = { Text(tr(label)) },
         singleLine = lines == 1,
         minLines = lines,
         modifier = Modifier.fillMaxWidth()

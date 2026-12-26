@@ -46,7 +46,7 @@ fun ProjectsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("← Back to Dashboard") }
+        TextButton(onClick = onBack) { Text(tr("← Back to Dashboard")) }
         Header3D("Projects")
 
         Input("Project title", form.title) { form = form.copy(title = it) }
@@ -64,7 +64,7 @@ fun ProjectsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             },
             enabled = form.title.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
-        ) { Text(if (form.id == ProjectEntity().id) "Add Project" else "Update Project") }
+        ) { Text(tr(if (form.id == ProjectEntity().id) "Add Project" else "Update Project")) }
 
         items.forEach { item ->
             Card3D(modifier = Modifier.fillMaxWidth()) {
@@ -86,13 +86,13 @@ fun ProjectsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
                             form = item
                             scope.launch { scroll.animateScrollTo(0) }
                         }
-                    ) { Text("Edit") }
+                    ) { Text(tr("Edit")) }
                     TextButton(
                         onClick = {
                             if (form.id == item.id) form = ProjectEntity()
                             scope.launch { viewModel.repository.deleteProject(item) }
                         }
-                    ) { Text("Delete") }
+                    ) { Text(tr("Delete")) }
                     }
                 }
             }
@@ -110,7 +110,7 @@ private fun Input(
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(label) },
+        label = { Text(tr(label)) },
         singleLine = lines == 1,
         minLines = lines,
         modifier = Modifier.fillMaxWidth()

@@ -71,7 +71,7 @@ fun PhotoBox() {
                 modifier = Modifier.fillMaxSize()
             )
         } else {
-            Text("Add\nPhoto", textAlign = TextAlign.Center)
+            Text(tr("Add\nPhoto"), textAlign = TextAlign.Center)
         }
     }
 }

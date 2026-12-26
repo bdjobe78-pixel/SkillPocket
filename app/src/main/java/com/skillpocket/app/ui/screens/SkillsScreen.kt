@@ -52,25 +52,25 @@ fun SkillsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("← Back to Dashboard") }
+        TextButton(onClick = onBack) { Text(tr("← Back to Dashboard")) }
         Header3D("My Skills")
 
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
-            label = { Text("Skill name") },
+            label = { Text(tr("Skill name")) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
             value = category,
             onValueChange = { category = it },
-            label = { Text("Category") },
+            label = { Text(tr("Category")) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
-        Text("Level: ${level.toInt()}%")
+        Text("${if (Lang.bengali) "মাত্রা" else "Level"}: ${level.toInt()}%")
         Slider(value = level, onValueChange = { level = it }, valueRange = 0f..100f)
 
         Button3D(
@@ -89,7 +89,7 @@ fun SkillsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             },
             enabled = name.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
-        ) { Text(if (editId == newId) "Add Skill" else "Update Skill") }
+        ) { Text(tr(if (editId == newId) "Add Skill" else "Update Skill")) }
 
         skills.forEach { skill ->
             Card3D(modifier = Modifier.fillMaxWidth()) {
@@ -114,7 +114,7 @@ fun SkillsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
                             editId = skill.id
                             scope.launch { scroll.animateScrollTo(0) }
                         }
-                    ) { Text("Edit") }
+                    ) { Text(tr("Edit")) }
                     TextButton(
                         onClick = {
                             if (editId == skill.id) {
@@ -125,7 +125,7 @@ fun SkillsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
                             }
                             scope.launch { viewModel.repository.deleteSkill(skill) }
                         }
-                    ) { Text("Delete") }
+                    ) { Text(tr("Delete")) }
                     }
                 }
             }

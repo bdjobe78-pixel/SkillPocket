@@ -58,9 +58,9 @@ fun CvScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("← Back to Dashboard") }
+        TextButton(onClick = onBack) { Text(tr("← Back to Dashboard")) }
         Header3D("Build CV")
-        Text("Choose a template")
+        Text(tr("Choose a template"))
 
         CvTemplate.entries.forEach { template ->
             FilterChip(
@@ -92,19 +92,19 @@ fun CvScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             },
             enabled = !busy,
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Create PDF") }
+        ) { Text(tr("Create PDF")) }
 
-        Text(message)
+        Text(tr(message))
 
         pdf?.let { file ->
             Button3D(
                 onClick = { saveLauncher.launch(file.name) },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Save to phone") }
+            ) { Text(tr("Save to phone")) }
             OutlinedButton(
                 onClick = { sharePdf(context, file) },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Share") }
+            ) { Text(tr("Share")) }
         }
     }
 }

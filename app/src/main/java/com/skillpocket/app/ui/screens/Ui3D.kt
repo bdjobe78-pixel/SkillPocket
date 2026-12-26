@@ -32,7 +32,7 @@ fun Header3D(title: String, modifier: Modifier = Modifier.fillMaxWidth()) {
                 .background(Color(0xFF222F8C), shape)
         )
         Text(
-            text = title,
+            text = tr(title),
             fontSize = 24.sp,
             fontWeight = FontWeight.ExtraBold,
             color = Color.White,

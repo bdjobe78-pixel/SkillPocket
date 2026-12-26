@@ -46,7 +46,7 @@ fun ExperienceScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        TextButton(onClick = onBack) { Text("← Back to Dashboard") }
+        TextButton(onClick = onBack) { Text(tr("← Back to Dashboard")) }
         Header3D("Experience")
 
         Input("Job title", form.role) { form = form.copy(role = it) }
@@ -62,7 +62,7 @@ fun ExperienceScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             },
             enabled = form.role.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
-        ) { Text(if (form.id == ExperienceEntity().id) "Add Experience" else "Update Experience") }
+        ) { Text(tr(if (form.id == ExperienceEntity().id) "Add Experience" else "Update Experience")) }
 
         items.forEach { item ->
             Card3D(modifier = Modifier.fillMaxWidth()) {
@@ -85,13 +85,13 @@ fun ExperienceScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
                             form = item
                             scope.launch { scroll.animateScrollTo(0) }
                         }
-                    ) { Text("Edit") }
+                    ) { Text(tr("Edit")) }
                     TextButton(
                         onClick = {
                             if (form.id == item.id) form = ExperienceEntity()
                             scope.launch { viewModel.repository.deleteExperience(item) }
                         }
-                    ) { Text("Delete") }
+                    ) { Text(tr("Delete")) }
                     }
                 }
             }
@@ -109,7 +109,7 @@ private fun Input(
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(label) },
+        label = { Text(tr(label)) },
         singleLine = lines == 1,
         minLines = lines,
         modifier = Modifier.fillMaxWidth()
