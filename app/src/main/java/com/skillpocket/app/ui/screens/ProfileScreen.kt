@@ -80,6 +80,8 @@ fun ProfileScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         ) { Text("Save") }
 
         Text(message, color = MaterialTheme.colorScheme.primary)
+
+        BackupSection(viewModel)
     }
 }
 
