@@ -39,13 +39,16 @@ fun SkillsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
     var category by remember { mutableStateOf("") }
     var level by remember { mutableFloatStateOf(50f) }
     val scope = rememberCoroutineScope()
+    val scroll = rememberScrollState()
+    var editId by remember { mutableStateOf(SkillEntity().id) }
+    val newId = SkillEntity().id
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
             .imePadding()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -73,10 +76,12 @@ fun SkillsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         Button(
             onClick = {
                 val item = SkillEntity(
+                    id = editId,
                     name = name.trim(),
                     category = category.trim(),
                     levelPercent = level.toInt()
                 )
+                editId = newId
                 name = ""
                 category = ""
                 level = 50f
@@ -84,7 +89,7 @@ fun SkillsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             },
             enabled = name.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Add Skill") }
+        ) { Text(if (editId == newId) "Add Skill" else "Update Skill") }
 
         skills.forEach { skill ->
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -100,11 +105,28 @@ fun SkillsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
                                 .joinToString(" • ")
                         )
                     }
+                    Column {
                     TextButton(
                         onClick = {
+                            name = skill.name
+                            category = skill.category
+                            level = skill.levelPercent.toFloat()
+                            editId = skill.id
+                            scope.launch { scroll.animateScrollTo(0) }
+                        }
+                    ) { Text("Edit") }
+                    TextButton(
+                        onClick = {
+                            if (editId == skill.id) {
+                                editId = newId
+                                name = ""
+                                category = ""
+                                level = 50f
+                            }
                             scope.launch { viewModel.repository.deleteSkill(skill) }
                         }
                     ) { Text("Delete") }
+                    }
                 }
             }
         }

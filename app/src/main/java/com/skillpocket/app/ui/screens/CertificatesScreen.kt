@@ -35,13 +35,14 @@ fun CertificatesScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
     val items by viewModel.certificates.collectAsState(initial = emptyList())
     var form by remember { mutableStateOf(CertificateEntity()) }
     val scope = rememberCoroutineScope()
+    val scroll = rememberScrollState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
             .imePadding()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -61,7 +62,7 @@ fun CertificatesScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             },
             enabled = form.title.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Add Certificate") }
+        ) { Text(if (form.id == CertificateEntity().id) "Add Certificate" else "Update Certificate") }
 
         items.forEach { item ->
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -77,11 +78,20 @@ fun CertificatesScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
                                 .joinToString(" • ")
                         )
                     }
+                    Column {
                     TextButton(
                         onClick = {
+                            form = item
+                            scope.launch { scroll.animateScrollTo(0) }
+                        }
+                    ) { Text("Edit") }
+                    TextButton(
+                        onClick = {
+                            if (form.id == item.id) form = CertificateEntity()
                             scope.launch { viewModel.repository.deleteCertificate(item) }
                         }
                     ) { Text("Delete") }
+                    }
                 }
             }
         }

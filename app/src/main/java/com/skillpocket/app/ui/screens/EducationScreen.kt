@@ -35,13 +35,14 @@ fun EducationScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
     val items by viewModel.education.collectAsState(initial = emptyList())
     var form by remember { mutableStateOf(EducationEntity()) }
     val scope = rememberCoroutineScope()
+    val scroll = rememberScrollState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
             .imePadding()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -61,7 +62,7 @@ fun EducationScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             },
             enabled = form.degree.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Add Education") }
+        ) { Text(if (form.id == EducationEntity().id) "Add Education" else "Update Education") }
 
         items.forEach { item ->
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -77,11 +78,20 @@ fun EducationScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
                                 .joinToString(" • ")
                         )
                     }
+                    Column {
                     TextButton(
                         onClick = {
+                            form = item
+                            scope.launch { scroll.animateScrollTo(0) }
+                        }
+                    ) { Text("Edit") }
+                    TextButton(
+                        onClick = {
+                            if (form.id == item.id) form = EducationEntity()
                             scope.launch { viewModel.repository.deleteEducation(item) }
                         }
                     ) { Text("Delete") }
+                    }
                 }
             }
         }

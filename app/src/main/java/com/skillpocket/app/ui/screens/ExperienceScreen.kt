@@ -35,13 +35,14 @@ fun ExperienceScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
     val items by viewModel.experiences.collectAsState(initial = emptyList())
     var form by remember { mutableStateOf(ExperienceEntity()) }
     val scope = rememberCoroutineScope()
+    val scroll = rememberScrollState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
             .imePadding()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -61,7 +62,7 @@ fun ExperienceScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             },
             enabled = form.role.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Add Experience") }
+        ) { Text(if (form.id == ExperienceEntity().id) "Add Experience" else "Update Experience") }
 
         items.forEach { item ->
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -78,11 +79,20 @@ fun ExperienceScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
                         )
                         if (item.description.isNotBlank()) Text(item.description)
                     }
+                    Column {
                     TextButton(
                         onClick = {
+                            form = item
+                            scope.launch { scroll.animateScrollTo(0) }
+                        }
+                    ) { Text("Edit") }
+                    TextButton(
+                        onClick = {
+                            if (form.id == item.id) form = ExperienceEntity()
                             scope.launch { viewModel.repository.deleteExperience(item) }
                         }
                     ) { Text("Delete") }
+                    }
                 }
             }
         }

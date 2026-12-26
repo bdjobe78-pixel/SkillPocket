@@ -35,13 +35,14 @@ fun ProjectsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
     val items by viewModel.projects.collectAsState(initial = emptyList())
     var form by remember { mutableStateOf(ProjectEntity()) }
     val scope = rememberCoroutineScope()
+    val scroll = rememberScrollState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
             .imePadding()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -63,7 +64,7 @@ fun ProjectsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             },
             enabled = form.title.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Add Project") }
+        ) { Text(if (form.id == ProjectEntity().id) "Add Project" else "Update Project") }
 
         items.forEach { item ->
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -79,11 +80,20 @@ fun ProjectsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
                                 .joinToString(" • ")
                         )
                     }
+                    Column {
                     TextButton(
                         onClick = {
+                            form = item
+                            scope.launch { scroll.animateScrollTo(0) }
+                        }
+                    ) { Text("Edit") }
+                    TextButton(
+                        onClick = {
+                            if (form.id == item.id) form = ProjectEntity()
                             scope.launch { viewModel.repository.deleteProject(item) }
                         }
                     ) { Text("Delete") }
+                    }
                 }
             }
         }
