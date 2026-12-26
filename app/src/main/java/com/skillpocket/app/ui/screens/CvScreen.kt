@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import com.skillpocket.app.core.export.CvPdfExporter
+import com.skillpocket.app.core.export.ProCvExporter
 import com.skillpocket.app.core.model.CvTemplate
 import com.skillpocket.app.ui.viewmodel.SkillPocketViewModel
 import java.io.File
@@ -29,8 +29,6 @@ fun CvScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
     val experiences by viewModel.experiences.collectAsState(initial = emptyList())
     val education by viewModel.education.collectAsState(initial = emptyList())
     val certificates by viewModel.certificates.collectAsState(initial = emptyList())
-    val languages by viewModel.languages.collectAsState(initial = emptyList())
-    val achievements by viewModel.achievements.collectAsState(initial = emptyList())
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -82,9 +80,9 @@ fun CvScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
                 scope.launch {
                     message = runCatching {
                         pdf = withContext(Dispatchers.IO) {
-                            CvPdfExporter.export(
+                            ProCvExporter.export(
                                 context, ui.cvTemplate, profile, skills, experiences,
-                                education, certificates, languages, achievements
+                                education, certificates
                             )
                         }
                         "PDF ready ✓"

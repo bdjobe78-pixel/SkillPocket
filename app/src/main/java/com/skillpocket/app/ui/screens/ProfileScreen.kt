@@ -2,6 +2,7 @@ package com.skillpocket.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -52,7 +53,13 @@ fun ProfileScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         TextButton(onClick = onBack) { Text("← Back to Dashboard") }
-        Text("My Profile", style = MaterialTheme.typography.headlineMedium)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("My Profile", style = MaterialTheme.typography.headlineMedium)
+            PhotoBox()
+        }
 
         Field("Full name", form.fullName) { change(form.copy(fullName = it)) }
         Field("Headline / Job title", form.headline) { change(form.copy(headline = it)) }
