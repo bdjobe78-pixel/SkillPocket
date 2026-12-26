@@ -47,7 +47,7 @@ fun ProjectsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         TextButton(onClick = onBack) { Text("← Back to Dashboard") }
-        Text("Projects", style = MaterialTheme.typography.headlineMedium)
+        Header3D("Projects")
 
         Input("Project title", form.title) { form = form.copy(title = it) }
         Input("Your role", form.role) { form = form.copy(role = it) }
@@ -56,7 +56,7 @@ fun ProjectsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         Input("Link", form.link) { form = form.copy(link = it) }
         Input("Highlights", form.highlights, 3) { form = form.copy(highlights = it) }
 
-        Button(
+        Button3D(
             onClick = {
                 val item = form
                 form = ProjectEntity()
@@ -67,7 +67,7 @@ fun ProjectsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         ) { Text(if (form.id == ProjectEntity().id) "Add Project" else "Update Project") }
 
         items.forEach { item ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card3D(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically

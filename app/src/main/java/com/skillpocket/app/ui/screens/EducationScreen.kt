@@ -47,14 +47,14 @@ fun EducationScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         TextButton(onClick = onBack) { Text("← Back to Dashboard") }
-        Text("Education", style = MaterialTheme.typography.headlineMedium)
+        Header3D("Education")
 
         Input("Degree / Exam", form.degree) { form = form.copy(degree = it) }
         Input("Institution", form.institution) { form = form.copy(institution = it) }
         Input("Year (e.g. 2022)", form.period) { form = form.copy(period = it) }
         Input("Result / GPA", form.grade) { form = form.copy(grade = it) }
 
-        Button(
+        Button3D(
             onClick = {
                 val item = form
                 form = EducationEntity()
@@ -65,7 +65,7 @@ fun EducationScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         ) { Text(if (form.id == EducationEntity().id) "Add Education" else "Update Education") }
 
         items.forEach { item ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card3D(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically

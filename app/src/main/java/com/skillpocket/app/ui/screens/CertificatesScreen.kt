@@ -47,14 +47,14 @@ fun CertificatesScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         TextButton(onClick = onBack) { Text("← Back to Dashboard") }
-        Text("Certificates", style = MaterialTheme.typography.headlineMedium)
+        Header3D("Certificates")
 
         Input("Certificate title", form.title) { form = form.copy(title = it) }
         Input("Issued by", form.issuer) { form = form.copy(issuer = it) }
         Input("Year", form.year) { form = form.copy(year = it) }
         Input("Credential ID", form.credentialId) { form = form.copy(credentialId = it) }
 
-        Button(
+        Button3D(
             onClick = {
                 val item = form
                 form = CertificateEntity()
@@ -65,7 +65,7 @@ fun CertificatesScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         ) { Text(if (form.id == CertificateEntity().id) "Add Certificate" else "Update Certificate") }
 
         items.forEach { item ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card3D(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically

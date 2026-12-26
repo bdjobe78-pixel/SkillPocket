@@ -57,7 +57,7 @@ fun ProfileScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("My Profile", style = MaterialTheme.typography.headlineMedium)
+            Header3D("My Profile", Modifier.weight(1f).padding(end = 12.dp))
             PhotoBox()
         }
 
@@ -69,7 +69,7 @@ fun ProfileScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         Field("Website", form.website) { change(form.copy(website = it)) }
         Field("Summary", form.summary, lines = 4) { change(form.copy(summary = it)) }
 
-        Button(
+        Button3D(
             onClick = {
                 scope.launch {
                     viewModel.repository.saveProfile(form)

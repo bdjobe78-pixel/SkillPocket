@@ -55,10 +55,10 @@ fun PortfolioScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         TextButton(onClick = onBack) { Text("← Back to Dashboard") }
-        Text("Portfolio", style = MaterialTheme.typography.headlineMedium)
+        Header3D("Portfolio")
         Text("Projects included: ${projects.size}")
 
-        Button(
+        Button3D(
             onClick = {
                 busy = true
                 scope.launch {
@@ -80,7 +80,7 @@ fun PortfolioScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         Text(message)
 
         pdf?.let { file ->
-            Button(
+            Button3D(
                 onClick = { saveLauncher.launch(file.name) },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Save to phone") }

@@ -47,14 +47,14 @@ fun ExperienceScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         TextButton(onClick = onBack) { Text("← Back to Dashboard") }
-        Text("Experience", style = MaterialTheme.typography.headlineMedium)
+        Header3D("Experience")
 
         Input("Job title", form.role) { form = form.copy(role = it) }
         Input("Company", form.company) { form = form.copy(company = it) }
         Input("Period (e.g. 2023 - 2025)", form.period) { form = form.copy(period = it) }
         Input("Description", form.description, 3) { form = form.copy(description = it) }
 
-        Button(
+        Button3D(
             onClick = {
                 val item = form
                 form = ExperienceEntity()
@@ -65,7 +65,7 @@ fun ExperienceScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         ) { Text(if (form.id == ExperienceEntity().id) "Add Experience" else "Update Experience") }
 
         items.forEach { item ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card3D(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically

@@ -53,7 +53,7 @@ fun SkillsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         TextButton(onClick = onBack) { Text("← Back to Dashboard") }
-        Text("My Skills", style = MaterialTheme.typography.headlineMedium)
+        Header3D("My Skills")
 
         OutlinedTextField(
             value = name,
@@ -73,7 +73,7 @@ fun SkillsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         Text("Level: ${level.toInt()}%")
         Slider(value = level, onValueChange = { level = it }, valueRange = 0f..100f)
 
-        Button(
+        Button3D(
             onClick = {
                 val item = SkillEntity(
                     id = editId,
@@ -92,7 +92,7 @@ fun SkillsScreen(viewModel: SkillPocketViewModel, onBack: () -> Unit) {
         ) { Text(if (editId == newId) "Add Skill" else "Update Skill") }
 
         skills.forEach { skill ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card3D(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
