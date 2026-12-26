@@ -1,31 +1,41 @@
 package com.skillpocket.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import com.skillpocket.app.core.model.AppThemeMode
 
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF3157D5),
-    onPrimary = Color.White,
-    secondary = Color(0xFF526581),
-    background = Color(0xFFF7F8FC),
-    surface = Color.White,
-    onBackground = Color(0xFF172033),
-    onSurface = Color(0xFF172033)
+private val Colors = darkColorScheme(
+    primary = Color(0xFFFFB84D),
+    onPrimary = Color(0xFF1B0F3B),
+    secondary = Color(0xFF7DF9D0),
+    secondaryContainer = Color(0xFFFF5F7E),
+    onSecondaryContainer = Color.White,
+    // Transparent so the gradient behind every screen shows through
+    background = Color.Transparent,
+    onBackground = Color(0xFFF4F6FF),
+    surface = Color(0xFF1B2A6B),
+    onSurface = Color(0xFFF4F6FF),
+    onSurfaceVariant = Color(0xFFC5CEF5),
+    surfaceContainerHigh = Color(0xFF22347F),
+    surfaceContainerHighest = Color(0xFF263A8C),
+    outline = Color(0xFF7F92E8)
 )
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF9AAEFF),
-    onPrimary = Color(0xFF10245F),
-    secondary = Color(0xFFB5C5E0),
-    background = Color(0xFF101522),
-    surface = Color(0xFF192234),
-    onBackground = Color(0xFFE8ECF5),
-    onSurface = Color(0xFFE8ECF5)
+private val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(14.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(24.dp)
 )
 
 @Composable
@@ -33,14 +43,17 @@ fun SkillPocketTheme(
     themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
-    val darkTheme = when (themeMode) {
-        AppThemeMode.SYSTEM -> isSystemInDarkTheme()
-        AppThemeMode.LIGHT -> false
-        AppThemeMode.DARK -> true
+    MaterialTheme(colorScheme = Colors, shapes = AppShapes) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF26378F), Color(0xFF121A4D), Color(0xFF070A22))
+                    )
+                )
+        ) {
+            content()
+        }
     }
-
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        content = content
-    )
 }
