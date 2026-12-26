@@ -30,6 +30,19 @@ jobs:
           mkdir -p "$ANDROID_USER_HOME"
           echo "$KEY" | base64 -d > "$ANDROID_USER_HOME/debug.keystore"
 
+      - name: Add app icon
+        run: |
+          R=app/src/main/res
+          mkdir -p $R/mipmap-xxxhdpi $R/mipmap-anydpi-v26
+          cp ic_launcher.png ic_bg.png ic_fg.png $R/mipmap-xxxhdpi/
+          cat > $R/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@mipmap/ic_bg" />
+              <foreground android:drawable="@mipmap/ic_fg" />
+          </adaptive-icon>
+          XML
+          sed -i 's|<application|<application android:icon="@mipmap/ic_launcher"|' app/src/main/AndroidManifest.xml
+
       - name: Build APK
         run: gradle assembleDebug
 
@@ -42,4 +55,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SkillPocket-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apkapk
